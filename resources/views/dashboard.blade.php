@@ -10,62 +10,97 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        #sidebar { transition: width 0.25s ease; }
+        #sidebar.is-collapsed { width: 5rem; }
+        #sidebar.is-collapsed .sidebar-text { display: none; }
+        #sidebar.is-collapsed .sidebar-top { justify-content: center; padding-left: 0.75rem; padding-right: 0.75rem; }
+        #sidebar.is-collapsed .sidebar-brand { display: none; }
+        #sidebar.is-collapsed .sidebar-link { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.is-collapsed .sidebar-user { display: none; }
+        #sidebar.is-collapsed .toggle-icon { transform: rotate(180deg); }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
+@php
+    $currentRole = session('user_role', $role ?? 'admin');
+@endphp
+
 <div class="flex min-h-screen">
     <!-- Sidebar -->
-    <aside class="w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between shadow-2xl shrink-0">
+    <aside id="sidebar" class="w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between shadow-2xl shrink-0 select-none">
         <div>
-            <div class="p-6 flex items-center gap-3 border-b border-slate-800">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
-                    <i class="fa-solid fa-book-open-reader text-lg"></i>
+            <div class="sidebar-top p-5 flex items-center justify-between gap-2 border-b border-slate-800">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 shrink-0">
+                        <i class="fa-solid fa-book-open-reader text-lg"></i>
+                    </div>
+                    <div class="sidebar-brand min-w-0">
+                        <h1 class="text-white font-extrabold text-lg tracking-wide truncate">SIP <span class="text-emerald-400">PERPUS</span></h1>
+                        <p class="text-[11px] text-slate-400 uppercase tracking-wider truncate">{{ $currentRole }}</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-white font-extrabold text-lg tracking-wide">SIP <span class="text-emerald-400">PERPUS</span></h1>
-                    <p class="text-[11px] text-slate-400 uppercase tracking-wider">{{ session('user_role', 'superadmin') }}</p>
-                </div>
+
+                <button
+                    type="button"
+                    onclick="toggleSidebar()"
+                    title="Perkecil / Perbesar Sidebar"
+                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
+                >
+                    <i class="fa-solid fa-chevron-left text-xs toggle-icon transition-transform duration-200"></i>
+                </button>
             </div>
 
-            <nav class="p-4 space-y-2 mt-2">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold shadow-md shadow-emerald-600/30">
-                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
-                    <span>Dashboard</span>
+            <nav class="p-3 space-y-2 mt-2">
+                <a href="{{ route('dashboard') }}" title="Dashboard" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold shadow-md shadow-emerald-600/30">
+                    <i class="fa-solid fa-chart-pie w-5 text-center shrink-0"></i>
+                    <span class="sidebar-text truncate">Dashboard</span>
                 </a>
-                <a href="{{ route('books.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800/70 hover:text-white transition">
-                    <i class="fa-solid fa-book w-5 text-center text-emerald-400"></i>
-                    <span>Data Buku</span>
+                <a href="{{ route('books.index') }}" title="Data Buku" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800/70 hover:text-white transition">
+                    <i class="fa-solid fa-book w-5 text-center text-emerald-400 shrink-0"></i>
+                    <span class="sidebar-text truncate">Data Buku</span>
                 </a>
-                <a href="{{ route('members.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800/70 hover:text-white transition">
-                    <i class="fa-solid fa-users w-5 text-center text-sky-400"></i>
-                    <span>Data Anggota</span>
+                @if(in_array($currentRole, ['admin', 'superadmin', 'staf']))
+                <a href="{{ route('members.index') }}" title="Data Anggota" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800/70 hover:text-white transition">
+                    <i class="fa-solid fa-users w-5 text-center text-sky-400 shrink-0"></i>
+                    <span class="sidebar-text truncate">Data Anggota</span>
                 </a>
-                <a href="{{ route('loans.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800/70 hover:text-white transition">
-                    <i class="fa-solid fa-hand-holding-heart w-5 text-center text-amber-400"></i>
-                    <span>Peminjaman</span>
+                @endif
+                <a href="{{ route('loans.index') }}" title="Peminjaman" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800/70 hover:text-white transition">
+                    <i class="fa-solid fa-hand-holding-heart w-5 text-center text-amber-400 shrink-0"></i>
+                    <span class="sidebar-text truncate">Peminjaman</span>
                 </a>
                 <div class="pt-4 border-t border-slate-800/80">
-                    <a href="{{ url('/') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/70 hover:text-emerald-400 transition">
-                        <i class="fa-solid fa-globe w-5 text-center"></i>
-                        <span>Lihat Portal Publik</span>
+                    <a href="{{ url('/') }}" title="Lihat Portal Publik" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/70 hover:text-emerald-400 transition">
+                        <i class="fa-solid fa-globe w-5 text-center shrink-0"></i>
+                        <span class="sidebar-text truncate">Lihat Portal Publik</span>
                     </a>
                 </div>
             </nav>
         </div>
 
-        <div class="p-4 m-4 rounded-2xl bg-slate-800/60 border border-slate-700/60">
-            <p class="text-[11px] text-slate-400">Login sebagai:</p>
-            <p class="text-sm font-bold text-white truncate">{{ session('user_name', 'Super Admin') }}</p>
+        <div class="sidebar-user p-4 m-4 rounded-2xl bg-slate-800/60 border border-slate-700/60">
+            <p class="text-[11px] text-slate-400">Login sebagai ({{ strtoupper($currentRole) }}):</p>
+            <p class="text-sm font-bold text-white truncate">{{ session('user_name', 'Administrator Perpus') }}</p>
         </div>
     </aside>
 
     <!-- Konten Utama -->
-    <div class="flex-1 flex flex-col">
-        <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
-            <div>
-                <h2 class="text-xl font-extrabold text-slate-800">Dashboard Utama</h2>
-                <p class="text-xs text-slate-500">Sistem Informasi Manajemen Perpustakaan Digital</p>
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 sm:px-8 py-4 flex items-center justify-between gap-4 sticky top-0 z-10">
+            <div class="flex items-center gap-3">
+                <button
+                    type="button"
+                    onclick="toggleSidebar()"
+                    title="Perkecil / Perbesar Sidebar"
+                    class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0"
+                >
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Dashboard Utama</h2>
+                    <p class="text-xs text-slate-500">Sistem Informasi Manajemen Perpustakaan Digital</p>
+                </div>
             </div>
 
             <div class="flex items-center gap-3">
@@ -89,7 +124,7 @@
                 <div class="relative p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                     <div class="max-w-xl space-y-2">
                         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-emerald-200">
-                            <i class="fa-solid fa-sparkles text-amber-300"></i> Halo, {{ session('user_name', 'Admin') }}!
+                            <i class="fa-solid fa-sparkles text-amber-300"></i> Halo, {{ session('user_name', 'Admin') }} ({{ ucfirst($currentRole) }})!
                         </span>
                         <h3 class="text-2xl md:text-3xl font-extrabold text-white">
                             Selamat Datang di SIP PERPUS
@@ -116,7 +151,7 @@
                         <div>
                             <p class="text-xs font-bold uppercase text-slate-400">Total Koleksi Buku</p>
                             <h4 class="text-3xl font-extrabold text-emerald-600 mt-1">30</h4>
-                            <p class="text-xs text-slate-500 mt-1">Judul teknologi & umum</p>
+                            <p class="text-xs text-slate-500 mt-1">Judul teknologi &amp; umum</p>
                         </div>
                         <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
                             <i class="fa-solid fa-book"></i>
@@ -184,6 +219,33 @@
 </div>
 
 <script>
+const SIDEBAR_STORAGE_KEY = 'sip_perpus_sidebar_collapsed';
+
+function applySidebarState(collapsed) {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-collapsed', collapsed);
+}
+
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    const nextState = !sidebar.classList.contains('is-collapsed');
+    applySidebarState(nextState);
+    try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, nextState ? '1' : '0');
+    } catch (e) {}
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+        if (saved === '1') {
+            applySidebarState(true);
+        }
+    } catch (e) {}
+});
+
 new Chart(document.getElementById('loanChart'), {
     type: 'bar',
     data: {

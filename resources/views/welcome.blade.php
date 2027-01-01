@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,217 +11,363 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-
-<!-- Navbar Publik -->
-<nav class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a href="{{ url('/') }}" class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-600/20">
-                <i class="fa-solid fa-book-open-reader text-lg"></i>
-            </div>
-            <div>
-                <span class="font-extrabold text-lg text-slate-900 tracking-tight">SIP <span class="text-emerald-600">PERPUS</span></span>
-                <p class="text-[11px] text-slate-500 -mt-1">Perpustakaan Digital Modern</p>
-            </div>
-        </a>
-
-        <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
-            <a href="#beranda" class="hover:text-emerald-600 transition">Beranda</a>
-            <a href="#katalog" class="hover:text-emerald-600 transition">Katalog Buku</a>
-            <a href="#layanan" class="hover:text-emerald-600 transition">Alur Peminjaman</a>
-            <a href="#info" class="hover:text-emerald-600 transition">Jam Layanan</a>
-        </div>
-
-        <div class="flex items-center gap-3">
-            @if(session('user_logged_in'))
-                <a href="{{ route('dashboard') }}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
-                    <i class="fa-solid fa-gauge-high"></i> Dashboard
-                </a>
-            @else
-                <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket"></i> Masuk Anggota / Admin
-                </a>
-            @endif
-        </div>
-    </div>
-</nav>
-
-<!-- Hero Section + Live Search -->
-<section id="beranda" class="relative overflow-hidden bg-slate-900 py-20 lg:py-24">
-    <img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1600&q=80"
-         alt="Suasana Perpustakaan"
-         class="absolute inset-0 w-full h-full object-cover opacity-25">
-    <div class="absolute inset-0 bg-gradient-to-br from-emerald-950/95 via-slate-900/90 to-teal-950/90"></div>
-
-    <div class="relative max-w-7xl mx-auto px-6 text-center space-y-6">
-        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-            <i class="fa-solid fa-sparkles"></i> Portal Literasi & Referensi Akademik
-        </span>
-
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-white max-w-3xl mx-auto leading-tight">
-            Temukan Ribuan Referensi Ilmu dalam Satu Genggaman
-        </h1>
-
-        <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            Jelajahi katalog buku pemrograman, sains, dan literatur akademik secara real-time. Cek ketersediaan buku sebelum berkunjung ke perpustakaan.
-        </p>
-
-        <!-- Search Bar Interaktif -->
-        <div class="max-w-2xl mx-auto pt-2">
-            <div class="flex items-center bg-white rounded-2xl p-2 shadow-2xl">
-                <div class="pl-4 text-slate-400">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </div>
-                <input type="text" id="searchInput" onkeyup="filterBooks()"
-                       placeholder="Ketik judul buku, pengarang, atau tahun terbit..."
-                       class="w-full px-4 py-3 text-sm text-slate-800 focus:outline-none">
-                <a href="#katalog" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shrink-0">
-                    Cari Buku
-                </a>
-            </div>
-        </div>
-
-        <!-- 4 Kartu Statistik Publik -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8">
-            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white">
-                <p class="text-2xl sm:text-3xl font-extrabold text-emerald-400">{{ $books->count() }}</p>
-                <p class="text-xs text-slate-300 mt-1">Judul Koleksi Buku</p>
-            </div>
-            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white">
-                <p class="text-2xl sm:text-3xl font-extrabold text-teal-300">20</p>
-                <p class="text-xs text-slate-300 mt-1">Anggota Aktif</p>
-            </div>
-            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white">
-                <p class="text-2xl sm:text-3xl font-extrabold text-amber-300">4</p>
-                <p class="text-xs text-slate-300 mt-1">Program Studi</p>
-            </div>
-            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white">
-                <p class="text-2xl sm:text-3xl font-extrabold text-sky-300">08.00 - 16.00</p>
-                <p class="text-xs text-slate-300 mt-1">Jam Operasional</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Katalog Buku Publik -->
-<section id="katalog" class="max-w-7xl mx-auto px-6 py-16">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
-        <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Koleksi Terbaru</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Katalog Buku Perpustakaan</h2>
-        </div>
-        <p class="text-sm text-slate-500">Menampilkan koleksi buku teknologi & referensi kampus</p>
-    </div>
+<body class="bg-[#fafaf9] text-slate-800 antialiased">
 
     @php
-        $coverImages = [
-            'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80',
-        ];
+        $bookList = collect($books ?? []);
+        $totalBooks = $bookList->count();
+        $featuredBooks = $bookList->take(4);
+        $categories = $bookList->pluck('kategori')->filter()->unique()->values();
     @endphp
 
-    <div id="bookGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        @foreach($books as $index =>$book)
-        @php
-            $coverUrl = $coverImages[$index % 12];
-            $nomorRak = ($index % 5) + 1;
-        @endphp
-        <div class="book-card group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col justify-between"
-             data-title="{{ strtolower($book->judul . ' ' . $book->pengarang . ' ' .$book->tahun_terbit) }}">
+    <!-- Navbar Minimalis -->
+    <header class="bg-white/95 backdrop-blur border-b border-stone-200/80 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-book-open-reader text-sm"></i>
+                </div>
+                <span class="text-lg font-extrabold tracking-tight text-slate-900">
+                    SIP <span class="text-emerald-800">PERPUS</span>
+                </span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <a href="#beranda" class="hover:text-emerald-800 transition">Beranda</a>
+                <a href="#koleksi-pilihan" class="hover:text-emerald-800 transition">Pilihan</a>
+                <a href="#katalog-lengkap" class="hover:text-emerald-800 transition">Katalog</a>
+                <a href="{{ route('loans.index') }}" class="hover:text-emerald-800 transition">Sirkulasi</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                @if(session('user_logged_in'))
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold transition">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span>Dashboard</span>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold transition">
+                        <i class="fa-regular fa-user"></i>
+                        <span>Masuk</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & Pencarian Utama -->
+    <section id="beranda" class="max-w-4xl mx-auto px-4 sm:px-6 pt-14 pb-12 text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-900/10 text-emerald-900 mb-4">
+            <i class="fa-solid fa-sparkles text-[11px]"></i>
+            <span>{{ $totalBooks }} Judul Koleksi Tersedia</span>
+        </span>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            Katalog buku yang tenang &amp; mudah dicari
+        </h1>
+        <p class="mt-3.5 text-sm sm:text-base text-slate-500 max-w-xl mx-auto leading-relaxed">
+            Temukan referensi studi, cek ketersediaan rak, dan ajukan peminjaman dengan alur yang ringkas.
+        </p>
+
+        <!-- Search Bar Tunggal -->
+        <div class="mt-8 max-w-xl mx-auto">
+            <div class="relative flex items-center bg-white border border-stone-300/90 rounded-full p-1.5 shadow-sm focus-within:border-emerald-700 transition">
+                <input
+                    type="text"
+                    id="catalogSearch"
+                    oninput="filterCatalog()"
+                    placeholder="Cari judul, penulis, kategori, atau kode rak..."
+                    class="w-full pl-4 pr-4 py-2 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                >
+                <button
+                    type="button"
+                    onclick="filterCatalog()"
+                    aria-label="Cari Buku"
+                    class="px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+                >
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Cari</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Topik Cepat -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+            <button type="button" onclick="resetCatalogFilter()" class="px-3.5 py-1.5 rounded-full bg-emerald-900/10 text-emerald-900 font-semibold hover:bg-emerald-900/15 transition cursor-pointer">
+                Semua
+            </button>
+            <button type="button" onclick="quickTopicSearch('laravel')" class="px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-slate-600 hover:border-emerald-700 hover:text-emerald-800 transition cursor-pointer">
+                Web &amp; Backend
+            </button>
+            <button type="button" onclick="quickTopicSearch('python')" class="px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-slate-600 hover:border-emerald-700 hover:text-emerald-800 transition cursor-pointer">
+                AI &amp; Data
+            </button>
+            <button type="button" onclick="quickTopicSearch('jaringan')" class="px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-slate-600 hover:border-emerald-700 hover:text-emerald-800 transition cursor-pointer">
+                Jaringan
+            </button>
+            <button type="button" onclick="quickTopicSearch('desain')" class="px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-slate-600 hover:border-emerald-700 hover:text-emerald-800 transition cursor-pointer">
+                UI/UX &amp; RPL
+            </button>
+        </div>
+    </section>
+
+    <!-- Koleksi Pilihan -->
+    @if($featuredBooks->isNotEmpty())
+    <section id="koleksi-pilihan" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 border-t border-stone-200/70">
+        <div class="flex items-end justify-between gap-4 mb-6">
             <div>
-                <!-- Cover Buku dengan Gambar Asli -->
-                <div class="h-48 bg-slate-900 relative overflow-hidden">
-                    <img src="{{ $coverUrl }}"
-                         alt="{{ $book->judul }}"
-                         onerror="this.src='https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=600&q=80'"
-                         class="w-full h-full object-cover opacity-80 group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/35 to-black/30"></div>
+                <h2 class="text-xl font-bold text-slate-900">Koleksi Pilihan</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Rujukan terpilih untuk kebutuhan studi sehari-hari</p>
+            </div>
+            <a href="#katalog-lengkap" class="text-xs font-semibold text-emerald-800 hover:underline">
+                Lihat semua
+            </a>
+        </div>
 
-                    <div class="absolute inset-0 p-4 flex flex-col justify-between">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-lg bg-black/50 text-white text-[11px] font-semibold backdrop-blur-sm border border-white/10">
-                                Rak A-{{ $nomorRak }}
-                            </span>
-                            <span class="px-2.5 py-1 rounded-full bg-emerald-400 text-emerald-950 text-[11px] font-extrabold shadow">
-                                Tersedia
-                            </span>
-                        </div>
-                        <h3 class="text-white font-bold text-base leading-snug line-clamp-2 drop-shadow">
-                            {{ $book->judul }}
-                        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            @foreach($featuredBooks as $book)
+            @php $adaStok = ($book->stok ?? 0) > 0; @endphp
+            <div class="bg-white border border-stone-200/80 rounded-2xl p-4 flex flex-col justify-between hover:border-emerald-700/40 transition">
+                <div>
+                    <div class="relative h-44 rounded-xl overflow-hidden bg-stone-100 mb-3.5">
+                        <img
+                            src="{{ $book->gambar ?? 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80' }}"
+                            alt="{{ $book->judul }}"
+                            onerror="this.style.display='none'"
+                            class="w-full h-full object-cover"
+                        >
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 text-slate-700">
+                            {{ $book->rak ?? 'Rak A-1' }}
+                        </span>
+                        <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $adaStok ? 'bg-emerald-800 text-white' : 'bg-stone-700 text-stone-200' }}">
+                            {{ $adaStok ? 'Stok ' . $book->stok : 'Habis' }}
+                        </span>
                     </div>
+
+                    <p class="text-[11px] font-semibold text-emerald-800 mb-1 truncate">{{ $book->kategori }}</p>
+                    <h3 class="text-sm font-bold text-slate-900 line-clamp-1">{{ $book->judul }}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate">{{ $book->pengarang }}</p>
                 </div>
 
-                <!-- Info Detail Buku -->
-                <div class="p-5 space-y-2">
-                    <p class="text-xs text-slate-500 flex items-center gap-2">
-                        <i class="fa-solid fa-user-pen text-emerald-600 w-4"></i>
-                        <span>{{ $book->pengarang }}</span>
-                    </p>
-                    <p class="text-xs text-slate-500 flex items-center gap-2">
-                        <i class="fa-solid fa-building text-emerald-600 w-4"></i>
-                        <span>{{ $book->penerbit }} ({{$book->tahun_terbit }})</span>
-                    </p>
+                <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                    <button
+                        type="button"
+                        onclick='openBookModal(@json($book))'
+                        class="text-xs font-semibold text-slate-600 hover:text-emerald-800 cursor-pointer"
+                    >
+                        Detail
+                    </button>
+                    <a
+                        href="{{ route('loans.index') }}"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold {{ $adaStok ? 'bg-emerald-800 hover:bg-emerald-900 text-white' : 'bg-stone-100 text-stone-400 pointer-events-none' }} transition"
+                    >
+                        {{ $adaStok ? 'Pinjam' : 'Kosong' }}
+                    </a>
                 </div>
             </div>
+            @endforeach
+        </div>
+    </section>
+    @endif
 
-            <div class="px-5 pb-5">
-                <a href="{{ session('user_logged_in') ? route('loans.index') : route('login') }}" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white font-bold text-xs transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-bookmark"></i> Pinjam Buku Ini
-                </a>
+    <!-- Katalog Lengkap -->
+    <section id="katalog-lengkap" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 border-t border-stone-200/70">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Semua Koleksi</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Filter berdasarkan kategori atau ketik kata kunci di atas</p>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <select
+                    id="categorySelect"
+                    onchange="setCategoryFilter(this.value)"
+                    class="px-3.5 py-2 rounded-full bg-white border border-stone-200 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-700"
+                >
+                    <option value="">Semua Kategori</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat }}">{{ $cat }}</option>
+                    @endforeach
+                </select>
+                <span id="visibleBookCount" class="px-3 py-2 rounded-full bg-white border border-stone-200 text-xs font-semibold text-slate-700">
+                    {{ $totalBooks }} Judul
+                </span>
             </div>
         </div>
-        @endforeach
+
+        <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            @foreach($bookList as $book)
+            @php $adaStok = ($book->stok ?? 0) > 0; @endphp
+            <article
+                class="book-card bg-white border border-stone-200/80 rounded-2xl p-4 flex flex-col justify-between hover:border-emerald-700/40 transition"
+                data-title="{{ strtolower($book->judul) }}"
+                data-author="{{ strtolower($book->pengarang) }}"
+                data-category="{{ strtolower($book->kategori) }}"
+                data-rack="{{ strtolower($book->rak ?? '') }}"
+            >
+                <div>
+                    <div class="relative h-44 rounded-xl overflow-hidden bg-stone-100 mb-3.5">
+                        <img
+                            src="{{ $book->gambar ?? 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80' }}"
+                            alt="{{ $book->judul }}"
+                            onerror="this.style.display='none'"
+                            class="w-full h-full object-cover"
+                        >
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 text-slate-700">
+                            {{ $book->rak ?? 'Rak A-1' }}
+                        </span>
+                        <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $adaStok ? 'bg-emerald-800 text-white' : 'bg-stone-700 text-stone-200' }}">
+                            {{ $adaStok ? 'Tersedia (' . $book->stok . ')' : 'Habis' }}
+                        </span>
+                    </div>
+
+                    <p class="text-[11px] font-semibold text-emerald-800 mb-1">{{ $book->kategori }}</p>
+                    <h3 class="text-base font-bold text-slate-900 leading-snug">{{ $book->judul }}</h3>
+                    <p class="text-xs text-slate-500 mt-1">{{ $book->pengarang }} • {{ $book->penerbit }} ({{ $book->tahun_terbit }})</p>
+                    <p class="text-xs text-slate-600 mt-2.5 line-clamp-2 leading-relaxed">{{ $book->deskripsi }}</p>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                    <button
+                        type="button"
+                        onclick='openBookModal(@json($book))'
+                        class="px-3 py-1.5 rounded-full border border-stone-200 text-slate-700 hover:border-emerald-700 hover:text-emerald-800 text-xs font-semibold transition cursor-pointer"
+                    >
+                        Detail
+                    </button>
+                    <a
+                        href="{{ route('loans.index') }}"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ $adaStok ? 'bg-emerald-800 hover:bg-emerald-900 text-white' : 'bg-stone-100 text-stone-400 pointer-events-none' }} transition"
+                    >
+                        {{ $adaStok ? 'Pinjam Buku' : 'Stok Habis' }}
+                    </a>
+                </div>
+            </article>
+            @endforeach
+        </div>
+
+        <div id="emptyCatalogState" class="hidden text-center py-12 bg-white rounded-2xl border border-stone-200 mt-4">
+            <p class="text-sm font-bold text-slate-800">Koleksi buku tidak ditemukan</p>
+            <p class="text-xs text-slate-500 mt-1">Coba kata kunci lain atau tampilkan semua koleksi.</p>
+            <button type="button" onclick="resetCatalogFilter()" class="mt-4 px-4 py-2 rounded-full bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
+                Reset Filter
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer Sederhana -->
+    <footer class="bg-white border-t border-stone-200/80 py-8 mt-6">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <span class="text-emerald-800 font-extrabold">SIP PERPUS</span>
+                <span>• Layanan Senin–Sabtu (Katalog 24/7)</span>
+            </div>
+            <div>&copy; {{ date('Y') }} SIP PERPUS</div>
+        </div>
+    </footer>
+
+    <!-- Modal Detail Buku -->
+    <div id="bookDetailModal" class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl border border-stone-200">
+            <div class="relative h-52 bg-stone-100">
+                <img id="modalBookImg" src="" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover">
+                <button type="button" onclick="closeBookModal()" aria-label="Tutup Modal" class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center absolute top-3 right-3 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span id="modalBookCategory" class="font-semibold text-emerald-800"></span>
+                    <span id="modalBookRack" class="px-2.5 py-0.5 rounded-full bg-stone-100 text-slate-700 font-medium"></span>
+                </div>
+                <h3 id="modalBookTitle" class="text-lg font-bold text-slate-900"></h3>
+                <p id="modalBookMeta" class="text-xs text-slate-500"></p>
+                <p id="modalBookDesc" class="text-sm text-slate-600 leading-relaxed pt-1"></p>
+                <div class="pt-4 flex items-center justify-end gap-2 border-t border-stone-100">
+                    <button type="button" onclick="closeBookModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-stone-100 cursor-pointer">
+                        Tutup
+                    </button>
+                    <a href="{{ route('loans.index') }}" class="px-4 py-2 rounded-full text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white">
+                        Ke Peminjaman
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
-</section>
 
-<!-- Alur Peminjaman 3 Langkah (Aktif & Interaktif) -->
-<section id="layanan" class="bg-white border-y border-slate-200/80 py-16">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="text-center max-w-xl mx-auto mb-12">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Mudah & Cepat</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Alur Peminjaman Buku</h2>
-            <p class="text-xs text-slate-500 mt-2">Klik salah satu langkah di bawah ini untuk langsung mengakses layanannya</p>
-        </div>
+    <script>
+        let activeCategory = '';
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Langkah 1: Aktif ke Pencarian Katalog -->
-            <a href="#beranda" onclick="focusSearch()"
-               class="group p-6 rounded-2xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200/80 hover:border-emerald-300 text-center space-y-3 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 block cursor-pointer">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-100 group-hover:bg-emerald-600 text-emerald-600 group-hover:text-white flex items-center justify-center text-2xl mx-auto font-extrabold transition">
-                    1
-                </div>
-                <h3 class="font-bold text-lg text-slate-900 group-hover:text-emerald-700 transition">Cari Koleksi Buku</h3>
-                <p class="text-sm text-slate-500">Gunakan kolom pencarian katalog untuk memastikan buku yang kamu butuhkan tersedia di rak.</p>
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 pt-2">
-                    Mulai Cari Buku <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
-                </span>
-            </a>
+        function setCategoryFilter(category) {
+            activeCategory = (category || '').toLowerCase();
+            const select = document.getElementById('categorySelect');
+            if (select) {
+                const matchedOption = Array.from(select.options).find(opt => opt.value.toLowerCase() === activeCategory);
+                select.value = matchedOption ? matchedOption.value : '';
+            }
+            filterCatalog();
+        }
 
-            <!-- Langkah 2: Aktif ke Login / Dashboard Anggota -->
-            <a href="{{ session('user_logged_in') ? route('dashboard') : route('login') }}"
-               class="group p-6 rounded-2xl bg-slate-50 hover:bg-teal-50/70 border border-slate-200/80 hover:border-teal-300 text-center space-y-3 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 block cursor-pointer">
-                <div class="w-14 h-14 rounded-2xl bg-teal-100 group-hover:bg-teal-600 text-teal-600 group-hover:text-white flex items-center justify-center text-2xl mx-auto font-extrabold transition">
-                    2
-                </div>
-                <h3 class="font-bold text-lg text-slate-900 group-hover:text-teal-700 transition">Masuk Akun Anggota</h3>
-                <p class="text-sm text-slate-500">Login menggunakan akun mahasiswa atau staf yang telah terdaftar pada sistem perpustakaan.</p>
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-600 pt-2">
-                    {{ session('user_logged_in') ? 'Buka Dashboard' : 'Login Sekarang' }} <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
-                </span>
-            </a>
+        function filterCatalog() {
+            const q = (document.getElementById('catalogSearch')?.value || '').trim().toLowerCase();
+            const cards = document.querySelectorAll('#booksGrid .book-card');
+            let shown = 0;
 
-            <!-- Langkah 3: Aktif ke Sirkulasi Peminjaman -->
-            <a href="{{ session('user_logged_in') ? route('loans.index') : route('login') }}"
-               class="group p-6 rounded-2xl bg-
+            cards.forEach(card => {
+                const title = card.dataset.title || '';
+                const author = card.dataset.author || '';
+                const category = card.dataset.category || '';
+                const rack = card.dataset.rack || '';
+
+                const matchQuery = !q || title.includes(q) || author.includes(q) || category.includes(q) || rack.includes(q);
+                const matchCat = !activeCategory || category === activeCategory;
+
+                if (matchQuery && matchCat) {
+                    card.classList.remove('hidden');
+                    shown++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            const countBadge = document.getElementById('visibleBookCount');
+            if (countBadge) countBadge.textContent = shown + ' Judul';
+
+            const emptyState = document.getElementById('emptyCatalogState');
+            if (emptyState) emptyState.classList.toggle('hidden', shown > 0);
+        }
+
+        function resetCatalogFilter() {
+            activeCategory = '';
+            const searchInput = document.getElementById('catalogSearch');
+            const select = document.getElementById('categorySelect');
+            if (searchInput) searchInput.value = '';
+            if (select) select.value = '';
+            filterCatalog();
+        }
+
+        function quickTopicSearch(keyword) {
+            const searchInput = document.getElementById('catalogSearch');
+            if (searchInput) searchInput.value = keyword;
+            filterCatalog();
+            document.getElementById('katalog-lengkap')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openBookModal(book) {
+            if (!book) return;
+            document.getElementById('modalBookImg').src = book.gambar || '';
+            document.getElementById('modalBookCategory').textContent = book.kategori || 'Koleksi';
+            document.getElementById('modalBookRack').textContent = (book.rak || 'Rak A-1') + ' • Stok: ' + (book.stok ?? 0);
+            document.getElementById('modalBookTitle').textContent = book.judul || '';
+            document.getElementById('modalBookMeta').textContent =
+                (book.pengarang || '-') + ' • ' + (book.penerbit || '-') + ' (' + (book.tahun_terbit || '-') + ') • ' + (book.halaman || '-') + ' Hal';
+            document.getElementById('modalBookDesc').textContent = book.deskripsi || '';
+            document.getElementById('bookDetailModal').classList.remove('hidden');
+        }
+
+        function closeBookModal() {
+            document.getElementById('bookDetailModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
